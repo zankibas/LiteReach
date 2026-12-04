@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panduan Penelusuran Informasi - LiteReach</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <style>
+    .guide-filter-btn {
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+    }
+    .tool-box {
+      background: var(--color-surface);
+      border: var(--rule-hair) solid var(--color-rule);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+      max-width: 820px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="app-sidebar"></aside>
+
+    <main class="main-content">
+      <header class="topbar" id="app-topbar"></header>
+
+      <div style="margin-bottom:22px">
+        <h1 style="font-size:1.6rem;color:var(--color-ink)">Panduan Penelusuran Informasi</h1>
+        <p style="color:var(--color-muted);font-size:0.9rem">
+          Pelajari cara mengakses database ilmiah, menyusun strategi penelusuran, dan mengevaluasi kredibilitas sumber informasi.
+        </p>
+      </div>
+
+      <!-- Information Evaluation Tool -->
+      <div style="margin-bottom:24px">
+        <div class="tool-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap">
+            <h3 style="color:var(--color-navy);font-size:1.1rem">Kalkulator Evaluasi Sumber (CRAAP Test)</h3>
+            <span class="badge badge-simulasi">Alat Evaluasi</span>
+          </div>
+          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px">
+            Evaluasi kredibilitas dan relevansi sumber informasi sebelum menggunakannya dalam penelitian.
+          </p>
+
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.82rem;margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>1. <strong>Currency</strong> (Kebaruan)</span><select id="craapCurrency" class="form-control" style="width:240px;padding:6px 10px;font-size:0.8rem" onchange="calculateCraapScore()"><option value="20">Tinggi (Sangat baru)</option><option value="14">Sedang (Cukup baru)</option><option value="5">Rendah (Usang)</option></select></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>2. <strong>Relevance</strong> (Relevansi)</span><select id="craapRelevance" class="form-control" style="width:240px;padding:6px 10px;font-size:0.8rem" onchange="calculateCraapScore()"><option value="20">Tinggi (Tepat sasaran)</option><option value="14">Sedang (Menyinggung sebagian)</option><option value="5">Rendah (Melenceng)</option></select></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>3. <strong>Authority</strong> (Otoritas)</span><select id="craapAuthority" class="form-control" style="width:240px;padding:6px 10px;font-size:0.8rem" onchange="calculateCraapScore()"><option value="20">Tinggi (Pakar / Resmi)</option><option value="14">Sedang (Umum / Kurang spesifik)</option><option value="5">Rendah (Meragukan)</option></select></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>4. <strong>Accuracy</strong> (Akurasi)</span><select id="craapAccuracy" class="form-control" style="width:240px;padding:6px 10px;font-size:0.8rem" onchange="calculateCraapScore()"><option value="20">Tinggi (Teruji / Berbasis data)</option><option value="14">Sedang (Minim rujukan)</option><option value="5">Rendah (Tanpa bukti)</option></select></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>5. <strong>Purpose</strong> (Tujuan)</span><select id="craapPurpose" class="form-control" style="width:240px;padding:6px 10px;font-size:0.8rem" onchange="calculateCraapScore()"><option value="20">Tinggi (Edukatif / Netral)</option><option value="14">Sedang (Persuasif ringan)</option><option value="5">Rendah (Bias)</option></select></div>
+          </div>
+
+          <div style="background:var(--bg-light);border:1px solid var(--border);padding:12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div><div style="font-size:0.78rem;color:var(--text-muted)">Total Skor CRAAP:</div><div style="font-size:1.4rem;font-weight:800;color:var(--navy)" id="craapScoreVal">100 / 100</div></div>
+            <span class="badge badge-selesai" id="craapBadge">Sangat Direkomendasikan</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guide Filters & Guides Grid -->
+      <div class="card-box" style="padding:16px 20px;margin-bottom:20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:0.82rem;font-weight:700;color:var(--text-dark)">Kategori Panduan:</span>
+        <button class="btn btn-primary btn-sm guide-filter-btn" onclick="filterGuides('all', this)">Semua Panduan</button>
+        <button class="btn btn-outline btn-sm guide-filter-btn" onclick="filterGuides('Tutorial Akses Database', this)">Akses Database</button>
+        <button class="btn btn-outline btn-sm guide-filter-btn" onclick="filterGuides('Strategi Penelusuran Literatur', this)">Strategi Pencarian</button>
+        <button class="btn btn-outline btn-sm guide-filter-btn" onclick="filterGuides('Penggunaan Boolean Operators', this)">Boolean Operators</button>
+        <button class="btn btn-outline btn-sm guide-filter-btn" onclick="filterGuides('Cara Mengevaluasi Sumber Informasi', this)">Evaluasi CRAAP</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px" id="guidesGrid"></div>
+    </main>
+  </div>
+
+  <!-- Guide Detail Modal -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <strong style="color:var(--text-dark);font-size:1.05rem" id="modalGuideCategory">Panduan Penelusuran</strong>
+        <button class="modal-close" onclick="document.getElementById('guideModal').classList.remove('active')">&times;</button>
+      </div>
+      <div id="modalGuideContent"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    getCurrentUser();
+    renderSidebarAndTopbar('research-guide');
+
+    let activeGuideCategory = 'all';
+
+    function renderGuides() {
+      const container = document.getElementById('guidesGrid');
+      const filtered = LITEREACH_DATA.guides.filter(g => activeGuideCategory === 'all' || g.category === activeGuideCategory);
+
+      container.innerHTML = filtered.map(g => `
+        <div class="card-box" style="display:flex;flex-direction:column;justify-content:space-between;margin-bottom:0">
+          <div>
+            <span class="badge badge-simulasi" style="margin-bottom:10px">${g.category}</span>
+            <h3 style="color:var(--navy);font-size:1.08rem;margin-bottom:8px;line-height:1.4">${g.title}</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:18px;line-height:1.5">${g.summary}</p>
+          </div>
+          <button class="btn btn-outline btn-sm" style="align-self:flex-start" onclick="openGuideDetail('${g.id}')">
+            Pelajari Panduan Lengkap
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function filterGuides(category, btn) {
+      activeGuideCategory = category;
+      document.querySelectorAll('.guide-filter-btn').forEach(b => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-outline');
+      });
+      if (btn) {
+        btn.classList.add('btn-primary');
+        btn.classList.remove('btn-outline');
+      }
+      renderGuides();
+    }
+
+    function openGuideDetail(id) {
+      const guide = LITEREACH_DATA.guides.find(g => g.id === id);
+      if (!guide) return;
+      document.getElementById('modalGuideCategory').textContent = guide.category;
+      document.getElementById('modalGuideContent').innerHTML = `
+        <h3 style="color:var(--navy);margin-bottom:10px;font-size:1.2rem;line-height:1.4">${guide.title}</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;line-height:1.5">${guide.summary}</p>
+        <div style="background:var(--bg-page);padding:18px;border-radius:12px;border:1px solid var(--border)">
+          <strong style="color:var(--text-dark);display:block;margin-bottom:12px;font-size:0.92rem">Langkah-Langkah & Kaidah Ilmiah:</strong>
+          <ol style="padding-left:22px;display:flex;flex-direction:column;gap:12px;font-size:0.88rem;color:var(--text-dark)">
+            ${guide.steps.map(step => `<li style="line-height:1.5">${step}</li>`).join('')}
+          </ol>
+        </div>
+      `;
+      document.getElementById('guideModal').classList.add('active');
+    }
+
+    // Tool 2: CRAAP Calculator
+    function calculateCraapScore() {
+      const c = parseInt(document.getElementById('craapCurrency').value);
+      const r = parseInt(document.getElementById('craapRelevance').value);
+      const a = parseInt(document.getElementById('craapAuthority').value);
+      const ac = parseInt(document.getElementById('craapAccuracy').value);
+      const p = parseInt(document.getElementById('craapPurpose').value);
+      const total = c + r + a + ac + p;
+
+      document.getElementById('craapScoreVal').textContent = `${total} / 100`;
+      const badge = document.getElementById('craapBadge');
+
+      if (total >= 80) {
+        badge.className = 'badge badge-selesai';
+        badge.textContent = 'Sangat Direkomendasikan (Kredibel)';
+      } else if (total >= 60) {
+        badge.className = 'badge badge-diproses';
+        badge.textContent = 'Cukup Layak (Perlu Cek Ulang)';
+      } else {
+        badge.className = 'badge badge-ditolak';
+        badge.textContent = 'Kurang Layak (Perlu Ditinjau Ulang)';
+      }
+    }
+
+    renderGuides();
+  </script>
+</body>
+</html>

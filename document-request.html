@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Permintaan Dokumen (DDS) - LiteReach</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="app-sidebar"></aside>
+
+    <main class="main-content">
+      <header class="topbar" id="app-topbar"></header>
+
+      <div style="margin-bottom:20px">
+        <h1 style="font-size:1.6rem;color:var(--color-ink)">Layanan Permintaan Dokumen (Document Delivery Services)</h1>
+        <p style="color:var(--color-muted);font-size:0.9rem">
+          Ajukan permintaan artikel jurnal ilmiah, bab buku, atau prosiding terkunci (paywall) melalui jaringan konsorsium perpustakaan akademik.
+        </p>
+      </div>
+
+      <div class="grid-2-col">
+        <!-- Form Request -->
+        <div class="card-box">
+          <h3 style="color:var(--text-dark);font-size:1.1rem;margin-bottom:14px">Formulir Pengajuan Dokumen Ilmiah</h3>
+          <form onsubmit="submitDocumentRequest(event)">
+            <div class="form-group">
+              <label class="form-label">Judul Lengkap Dokumen / Artikel</label>
+              <input type="text" id="docTitle" class="form-control" placeholder="Contoh: Boolean Search Strategies in Systematic Literature Reviews" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Penulis / Pengarang</label>
+              <input type="text" id="docAuthor" class="form-control" placeholder="Contoh: Williams, K. J., & Chen, L." required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">DOI atau URL Sumber Jurnal</label>
+              <input type="text" id="docDoi" class="form-control" placeholder="Contoh: 10.1016/j.acalib.2024.102845 atau https://sciencedirect.com/..." required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tujuan Penggunaan Riset</label>
+              <textarea id="docReason" class="form-control" rows="2" placeholder="Contoh: Referensi Bab 2 Tinjauan Pustaka Skripsi / Tesis tentang penelusuran informasi" required></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Unggah Bukti Halaman Abstrak / Tangkapan Layar (Opsional)</label>
+              <input type="file" id="docAttachment" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.docx">
+              <div class="form-hint">Format diterima: PDF, PNG, JPG, DOCX (Maks 10 MB).</div>
+            </div>
+
+            <!-- Copyright Checkbox -->
+            <div style="background:var(--bg-light);padding:14px;border-radius:10px;margin-bottom:18px;border:1px solid var(--border)">
+              <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:0.84rem;color:var(--text-dark)">
+                <input type="checkbox" id="copyrightAgree" style="margin-top:3px" required>
+                <span>
+                  <strong>Pernyataan Kepatuhan Hak Cipta Akademik:</strong><br>
+                  Saya menyatakan bahwa dokumen ini diminta semata-mata untuk tujuan pendidikan, penelitian, atau studi mandiri non-komersial, dan tidak akan disebarluaskan kembali secara massal.
+                </span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:12px">
+              Kirim Permintaan Dokumen (DDS)
+            </button>
+          </form>
+        </div>
+
+        <!-- Request Status List -->
+        <div>
+          <div class="card-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+              <h3 style="color:var(--text-dark);font-size:1.1rem">Daftar Tiket Permintaan Dokumen Anda</h3>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+              <button class="btn btn-primary btn-sm doc-filter-btn" onclick="filterUserDocs('all', this)">Semua</button>
+              <button class="btn btn-outline btn-sm doc-filter-btn" onclick="filterUserDocs('Menunggu', this)">Menunggu</button>
+              <button class="btn btn-outline btn-sm doc-filter-btn" onclick="filterUserDocs('Sedang Diproses', this)">Diproses</button>
+              <button class="btn btn-outline btn-sm doc-filter-btn" onclick="filterUserDocs('Tersedia', this)">Tersedia (Siap Unduh)</button>
+            </div>
+
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No. Tiket</th>
+                    <th>Judul Dokumen</th>
+                    <th>Tanggal</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="userDocRequestsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-box" style="background:var(--color-paper-2)">
+            <h4 style="color:var(--color-navy);margin-bottom:8px">Ketentuan Layanan DDS Perpustakaan</h4>
+            <ul style="font-size:0.84rem;color:var(--text-dark);padding-left:18px;display:flex;flex-direction:column;gap:6px">
+              <li>Layanan ini memprioritaskan pemustaka tingkat akhir (skripsi, tesis, disertasi).</li>
+              <li>Waktu pemrosesan bergantung pada ketersediaan dokumen, lisensi, dan respons penyedia sumber.</li>
+              <li>Status <strong>Tersedia</strong> menandakan berkas telah diverifikasi dan siap diunduh dalam bentuk slip PDF resmi.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="requestDetailModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <strong style="color:var(--text-dark);font-size:1.05rem">Detail Perkembangan Tiket DDS</strong>
+        <button class="modal-close" onclick="document.getElementById('requestDetailModal').classList.remove('active')">&times;</button>
+      </div>
+      <div id="modalRequestBody"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/document.js"></script>
+  <script>
+    getCurrentUser('pemustaka');
+    renderSidebarAndTopbar('document-request');
+    initDocumentPage();
+  </script>
+</body>
+</html>

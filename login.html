@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk - LiteReach: Layanan Referensi Digital</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-brand-top">
+          <div class="auth-logo-box">
+            <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 12C15 12 20 14.5 24 18C28 14.5 33 12 40 12V34C33 34 28 36.5 24 40C20 36.5 15 34 8 34V12Z" fill="#102D50"/>
+              <path d="M24 18C28 14.5 33 12 40 12V34C33 34 28 36.5 24 40V18Z" fill="#29C5B5"/>
+              <circle cx="24" cy="11" r="3" fill="#FBBF24"/>
+            </svg>
+          </div>
+          <h1>LiteReach</h1>
+          <p>Portal layanan referensi digital dan pendampingan riset ilmiah untuk perguruan tinggi.</p>
+        </div>
+
+        <dl class="auth-editorial-index">
+          <div>
+            <dt>Penelusuran Terintegrasi</dt>
+            <dd>Akses metadata Crossref, Europe PMC, PubMed, dan DOAJ dengan strategi kueri Boolean.</dd>
+          </div>
+          <div>
+            <dt>Konsultasi &amp; DDS</dt>
+            <dd>Pendampingan pustakawan referensi serta permohonan dokumen akademik berlisensi.</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="auth-form-area">
+        <h2>Selamat Datang di LiteReach</h2>
+        <p class="auth-subtitle">Akses layanan referensi digital kapan saja, di mana saja.</p>
+
+        <form onsubmit="handleLoginForm(event)">
+          <div class="form-group">
+            <label class="form-label" for="loginIdentifier">Email Institusi atau NIM / NIP</label>
+            <input type="text" id="loginIdentifier" class="form-control" placeholder="NIM atau email akun LiteReach" required autofocus>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Kata Sandi</label>
+            <div class="password-input-wrap">
+              <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan kata sandi" required>
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Tampilkan kata sandi">
+                <svg class="ui-icon ui-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">
+            Masuk ke Akun
+          </button>
+        </form>
+
+        <div class="auth-footer-link">
+          Belum memiliki akun? <a href="register.html">Daftar Akun Baru</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Check if user is already logged in
+    const currentUser = localStorage.getItem('lr_current_user');
+    if (currentUser) {
+      try {
+        const user = JSON.parse(currentUser);
+        if (user && user.role) {
+          window.location.href = user.role === 'pustakawan' ? 'librarian-dashboard.html' : 'dashboard.html';
+        }
+      } catch(e) {}
+    }
+  </script>
+</body>
+</html>

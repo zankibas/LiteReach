@@ -1,0 +1,156 @@
+/* Hallmark · genre: editorial · theme: brand-editorial (kept) · scope: app · redesign: restyle · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S4 R5 V4 · weakest: S, academic editorial character strengthened with Newsreader serif heads, hairline surface ladder, and SVG icons */
+
+:root {
+  /* Fonts */
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Kept Brand & Editorial Paper Tokens (Light) */
+  --color-paper: oklch(97.5% 0.006 245);
+  --color-paper-2: oklch(94.5% 0.010 245);
+  --color-paper-3: oklch(91.5% 0.014 245);
+  --color-surface: oklch(99.2% 0.003 245);
+  --color-ink: oklch(21% 0.04 250);
+  --color-ink-2: oklch(35% 0.035 250);
+  --color-muted: oklch(48% 0.025 245);
+  --color-rule: oklch(88% 0.015 245);
+
+  --color-navy: #102D50;
+  --color-navy-hover: #1A3F6B;
+  --color-on-navy: #F6F8FB;
+  --color-blue: #1677B8;
+  --color-blue-soft: oklch(93% 0.03 240);
+  --color-accent: #29C5B5;
+  --color-accent-dark: #1F9E91;
+  --color-accent-ink: #09223B;
+  --color-accent-soft: rgba(41, 197, 181, 0.14);
+  --color-focus: #1677B8;
+
+  /* Semantic Status */
+  --color-success: #15803D;
+  --color-success-bg: #DCFCE7;
+  --color-warning: #B45309;
+  --color-warning-bg: #FEF3C7;
+  --color-danger: #B91C1C;
+  --color-danger-bg: #FEE2E2;
+  --color-info-bg: #DBEAFE;
+  --color-info-ink: #1D4ED8;
+  --color-teal-bg: #CCFBF1;
+  --color-teal-ink: #0F766E;
+  --color-mark-bg: #FEF08A;
+  --color-mark-ink: #713F12;
+  --color-sidebar-danger: #FCA5A5;
+
+  /* Legacy Alias Tokens (Preserved for compatibility) */
+  --navy: var(--color-navy);
+  --navy-light: var(--color-navy-hover);
+  --blue: var(--color-blue);
+  --blue-light: var(--color-blue-soft);
+  --turquoise: var(--color-accent);
+  --turquoise-dark: var(--color-accent-dark);
+  --turquoise-soft: var(--color-accent-soft);
+  --bg-light: var(--color-paper-2);
+  --bg-page: var(--color-paper);
+  --card-bg: var(--color-surface);
+  --white: var(--color-surface);
+  --text-dark: var(--color-ink);
+  --text-muted: var(--color-muted);
+  --border: var(--color-rule);
+  --border-focus: var(--color-focus);
+  --success: var(--color-success);
+  --warning: var(--color-warning);
+  --danger: var(--color-danger);
+
+  /* Type Scale (App ratio 1.15 - 1.2) */
+  --text-xs: 0.78rem;
+  --text-sm: 0.86rem;
+  --text-md: 0.95rem;
+  --text-base: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.65rem;
+  --text-display: 2rem;
+
+  /* Spacing Scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+
+  /* Radii & Rules */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+
+  /* Elevation (Restrained) */
+  --shadow-sm: 0 1px 2px oklch(20% 0.02 250 / 0.05);
+  --shadow-md: 0 8px 20px oklch(20% 0.02 250 / 0.08);
+  --shadow-lg: 0 16px 36px oklch(20% 0.02 250 / 0.12);
+  --modal-backdrop: oklch(18% 0.03 250 / 0.62);
+
+  /* Motion */
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --dur-long: 360ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Z-index */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+}
+
+[data-theme="dark"] {
+  --color-paper: oklch(14% 0.022 250);
+  --color-paper-2: oklch(18% 0.025 250);
+  --color-paper-3: oklch(22% 0.025 250);
+  --color-surface: oklch(17% 0.024 250);
+  --color-ink: oklch(93% 0.008 245);
+  --color-ink-2: oklch(80% 0.015 245);
+  --color-muted: oklch(68% 0.02 245);
+  --color-rule: oklch(28% 0.028 250);
+
+  --color-navy: #1E3A5F;
+  --color-navy-hover: #284C7A;
+  --color-on-navy: #F1F5F9;
+  --color-blue: #56B4F9;
+  --color-blue-soft: oklch(24% 0.04 245);
+  --color-accent: #2DD4BF;
+  --color-accent-dark: #14B8A6;
+  --color-accent-ink: #071D26;
+  --color-accent-soft: rgba(45, 212, 191, 0.16);
+  --color-focus: #56B4F9;
+
+  --color-success: #4ADE80;
+  --color-success-bg: rgba(22, 163, 74, 0.2);
+  --color-warning: #FB923C;
+  --color-warning-bg: rgba(234, 88, 12, 0.2);
+  --color-danger: #F87171;
+  --color-danger-bg: rgba(220, 38, 38, 0.2);
+  --color-info-bg: rgba(56, 189, 248, 0.18);
+  --color-info-ink: #7DD3FC;
+  --color-teal-bg: rgba(45, 212, 191, 0.18);
+  --color-teal-ink: #5EEAD4;
+  --color-mark-bg: #713F12;
+  --color-mark-ink: #FEF08A;
+
+  --shadow-sm: 0 1px 3px oklch(5% 0.02 250 / 0.35);
+  --shadow-md: 0 10px 24px oklch(5% 0.02 250 / 0.45);
+  --shadow-lg: 0 18px 40px oklch(5% 0.02 250 / 0.55);
+  --modal-backdrop: oklch(8% 0.02 250 / 0.78);
+}

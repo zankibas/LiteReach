@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <title>LiteReach - Your Digital Gateway to Reference Services</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="background:var(--color-navy);color:var(--color-on-navy);display:flex;align-items:center;justify-content:center;min-height:100dvh;margin:0">
+  <div style="text-align:center">
+    <div style="margin-bottom:12px;display:inline-flex">
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M8 12C15 12 20 14.5 24 18C28 14.5 33 12 40 12V34C33 34 28 36.5 24 40C20 36.5 15 34 8 34V12Z" fill="#29C5B5"/>
+        <circle cx="24" cy="11" r="3" fill="#FBBF24"/>
+      </svg>
+    </div>
+    <h1 style="margin:0 0 8px;color:var(--color-on-navy);font-size:1.75rem">LiteReach</h1>
+    <p style="opacity:0.85;font-size:0.9rem;margin:0">Mengarahkan ke portal layanan referensi digital…</p>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script>
+    try {
+      const userRaw = localStorage.getItem('lr_current_user');
+      if (userRaw) {
+        const user = JSON.parse(userRaw);
+        if (user && user.role === 'pustakawan') {
+          window.location.replace('librarian-dashboard.html');
+        } else {
+          window.location.replace('dashboard.html');
+        }
+      } else {
+        window.location.replace('login.html');
+      }
+    } catch (e) {
+      window.location.replace('login.html');
+    }
+  </script>
+</body>
+</html>

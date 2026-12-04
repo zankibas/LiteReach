@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Akun Baru - LiteReach</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-brand-top">
+          <div class="auth-logo-box">
+            <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 12C15 12 20 14.5 24 18C28 14.5 33 12 40 12V34C33 34 28 36.5 24 40C20 36.5 15 34 8 34V12Z" fill="#102D50"/>
+              <path d="M24 18C28 14.5 33 12 40 12V34C33 34 28 36.5 24 40V18Z" fill="#29C5B5"/>
+              <circle cx="24" cy="11" r="3" fill="#FBBF24"/>
+            </svg>
+          </div>
+          <h1>LiteReach</h1>
+          <p>Portal layanan referensi digital dan pendampingan riset ilmiah untuk perguruan tinggi.</p>
+        </div>
+
+        <dl class="auth-editorial-index">
+          <div>
+            <dt>Konsultasi Referensi</dt>
+            <dd>Pendampingan penelusuran melalui obrolan langsung, kamera, atau berbagi layar.</dd>
+          </div>
+          <div>
+            <dt>Document Delivery (DDS)</dt>
+            <dd>Pengajuan artikel jurnal berbayar dengan kepatuhan hak cipta akademik.</dd>
+          </div>
+          <div>
+            <dt>Research Workspace</dt>
+            <dd>Kelola daftar artikel dan riwayat strategi pencarian kueri Boolean Anda.</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="auth-form-area">
+        <h2>Registrasi Pemustaka / Pustakawan</h2>
+        <p class="auth-subtitle">Buat akun untuk mengakses penelusuran literatur dan konsultasi akademik.</p>
+
+        <form onsubmit="handleRegisterForm(event)">
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap & Gelar</label>
+            <input type="text" id="regName" class="form-control" placeholder="Contoh: Muhammad Ilham, S.Hum." required>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group">
+              <label class="form-label">NIM / NIP</label>
+              <input type="text" id="regNim" class="form-control" placeholder="Nomor Induk Mahasiswa/Dosen" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fakultas / Prodi</label>
+              <input type="text" id="regFaculty" class="form-control" placeholder="Contoh: Ilmu Komputer">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Institusi / Pribadi</label>
+            <input type="email" id="regEmail" class="form-control" placeholder="nama@univ.ac.id" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Jenis Keanggotaan</label>
+            <select id="regRole" class="form-control">
+              <option value="pemustaka">Pemustaka (Mahasiswa / Dosen / Peneliti)</option>
+              <option value="pustakawan">Pustakawan Referensi</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kata Sandi Baru</label>
+            <div class="password-input-wrap">
+              <input type="password" id="regPassword" class="form-control" placeholder="Minimal 5 karakter" required>
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Tampilkan kata sandi">
+                <svg class="ui-icon ui-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Daftar Sekarang</button>
+        </form>
+
+        <div class="auth-footer-link">
+          Sudah memiliki akun? <a href="login.html">Masuk di sini</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

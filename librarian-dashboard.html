@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Pustakawan - LiteReach</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .print-only { display: none; }
+    @media print {
+      .sidebar, .topbar, .hero-banner, .stats-grid-4, .nav-menu, .btn, .lib-filter-tabs, input { display: none !important; }
+      .main-content { margin: 0 !important; padding: 0 !important; }
+      .print-only { display: block !important; }
+      .card-box { border: 1px solid var(--color-rule) !important; box-shadow: none !important; }
+    }
+    /* Chart and contrast fixes */
+    .dashboard-charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 900px) {
+      .dashboard-charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .chart-card {
+      background: var(--color-surface, #FFFFFF);
+      border: 1px solid var(--color-rule, #E2E8F0);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+    .chart-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .chart-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--color-ink, #0F2942);
+      margin: 0;
+    }
+    .chart-container-box {
+      position: relative;
+      flex: 1;
+      min-height: 240px;
+      max-height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Contrast fixes for Cetak button & duty selector */
+    .btn-print-banner {
+      background: #FFFFFF !important;
+      color: var(--color-navy, #102D50) !important;
+      border: 1.5px solid #FFFFFF !important;
+      font-weight: 700 !important;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    }
+    .btn-print-banner:hover {
+      background: #F1F5F9 !important;
+      color: #0F172A !important;
+      border-color: #F1F5F9 !important;
+    }
+    .lib-duty-selector {
+      background: rgba(255, 255, 255, 0.92) !important;
+      border: 1px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    .lib-duty-selector select {
+      color: #0F2942 !important;
+      font-weight: 700 !important;
+      font-size: 0.8rem !important;
+    }
+    .lib-duty-selector select option {
+      background: #FFFFFF !important;
+      color: #0F2942 !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="app-sidebar"></aside>
+
+    <main class="main-content">
+      <header class="topbar" id="app-topbar"></header>
+
+      <!-- Welcome Banner -->
+      <section id="section-overview" class="hero-banner" style="padding:24px 28px;margin-bottom:20px">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap">
+            <span style="font-size:0.82rem;color:var(--turquoise);font-weight:600">
+              Meja Referensi &amp; Layanan DDS (Document Delivery)
+            </span>
+            <!-- Live Duty Status Selector -->
+            <div class="lib-duty-selector" title="Ubah status kehadiran Anda untuk pemustaka">
+              <span id="dutyDot" class="pulse-dot" style="background:#10B981"></span>
+              <select id="librarianDutyStatusSelect" onchange="updateLibrarianDutyStatus(this.value)">
+                <option value="Tersedia Online">Tersedia Online</option>
+                <option value="Sedang Bertugas">Sedang Konsultasi</option>
+                <option value="Istirahat">Istirahat / Offline</option>
+              </select>
+            </div>
+          </div>
+
+          <h1 id="libWelcomeName" style="font-size:1.6rem;margin-bottom:6px">Selamat bertugas, Pustakawan!</h1>
+          <p style="margin-bottom:12px;max-width:720px;font-size:0.88rem;opacity:0.92">
+            Verifikasi lisensi konsorsium, sediakan pengiriman dokumen ilmiah (DDS), dan dampingi konsultasi riset pemustaka secara terstandar.
+          </p>
+
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:210px;justify-content:center">
+          <button class="btn btn-primary" onclick="simulateNewIncomingTicket()" title="Tambah simulasi tiket baru untuk diuji">
+            Simulasi Tiket Baru
+          </button>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-navy" style="flex:1" onclick="exportMonthlyReportCSV()">Rekap CSV</button>
+            <button class="btn btn-print-banner" onclick="window.print()" title="Cetak Rekapan">Cetak</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Attention Alert Banner -->
+      <div id="libAttentionBanner" style="display:none;background:var(--color-warning-bg, #FEF3C7);border:1.5px solid var(--color-warning, #F59E0B);border-radius:12px;padding:12px 18px;margin-bottom:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;color:var(--color-warning,#F59E0B)">
+            <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <strong style="color:var(--color-ink-dark,#92400E);font-size:0.92rem" id="libAttentionText">Terdapat tiket permintaan yang menunggu proses</strong>
+            <div style="font-size:0.8rem;color:var(--color-ink-muted,#B45309)">Segera lakukan pengecekan lisensi dan hak cipta dokumen untuk mempercepat layanan pemustaka.</div>
+          </div>
+        </div>
+        <button class="btn btn-sm" style="background:var(--color-warning,#D97706);color:#FFF;border:none" onclick="filterDdsByStatus('Menunggu')">
+          Periksa Sekarang
+        </button>
+      </div>
+
+      <!-- Statistics Grid -->
+      <div class="stats-grid-4">
+        <div class="stat-card">
+          <div class="stat-val" id="statPendingDocs" style="color:var(--color-warning)">0</div>
+          <div class="stat-lbl">Dokumen Perlu Diproses</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statTotalDocs">0</div>
+          <div class="stat-lbl">Total Permintaan DDS</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statConsults" style="color:var(--color-blue)">0</div>
+          <div class="stat-lbl">Sesi Konsultasi Terjadwal</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statLogs">0</div>
+          <div class="stat-lbl">Total Aktivitas Layanan</div>
+        </div>
+      </div>
+
+      <!-- Interactive Charts Grid (Chart.js) -->
+      <div class="dashboard-charts-grid">
+        <!-- Kiri: Doughnut Chart Distribusi Status DDS -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h3 class="chart-card-title">Distribusi Status Permintaan DDS</h3>
+            <span style="font-size:0.75rem;color:var(--color-muted);background:var(--bg-light);padding:2px 8px;border-radius:6px;border:1px solid var(--color-rule)">Proporsi Tiket</span>
+          </div>
+          <div class="chart-container-box">
+            <canvas id="chartDDS" style="max-height: 250px;"></canvas>
+          </div>
+        </div>
+
+        <!-- Kanan: Bar Chart Penggunaan Ruang Konsultasi -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h3 class="chart-card-title">Penggunaan Ruang Konsultasi</h3>
+            <span style="font-size:0.75rem;color:var(--color-muted);background:var(--bg-light);padding:2px 8px;border-radius:6px;border:1px solid var(--color-rule)">Status Sesi</span>
+          </div>
+          <div class="chart-container-box">
+            <canvas id="chartKonsultasi" style="max-height: 250px;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- DDS Status Progress Bar -->
+      <div class="card-box" style="padding:14px 20px;margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.84rem">
+          <strong style="color:var(--text-dark)">Distribusi Status Permintaan DDS:</strong>
+          <span style="color:var(--text-muted)" id="statDdsSummaryText">Memuat statistik...</span>
+        </div>
+        <div style="height:10px;border-radius:10px;background:var(--bg-light);display:flex;overflow:hidden" id="statDdsProgressBar">
+          <div style="background:#F59E0B;width:25%" title="Menunggu"></div>
+          <div style="background:#3B82F6;width:25%" title="Sedang Diproses"></div>
+          <div style="background:#10B981;width:40%" title="Tersedia / Selesai"></div>
+          <div style="background:#EF4444;width:10%" title="Ditolak"></div>
+        </div>
+      </div>
+
+      <!-- Section: Document Requests (DDS) Management -->
+      <div class="card-box" id="section-dds">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px">
+          <div>
+            <div class="section-title" style="margin-bottom:4px">Pengelolaan Permintaan Dokumen Elektronik (DDS)</div>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin:0">Verifikasi lisensi konsorsium FPPTI/Perpusnas, kepatuhan hak cipta fair use, dan sediakan dokumen ilmiah.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input type="text" id="libDocSearch" class="form-control" style="width:260px;padding:8px 12px;font-size:0.84rem" placeholder="Cari tiket, judul, penulis, pemustaka..." oninput="renderLibrarianDocRequests()">
+          </div>
+        </div>
+
+        <!-- Filter Status Tabs -->
+        <div class="lib-filter-tabs">
+          <button class="lib-tab-btn active" onclick="filterDdsByStatus('all', this)">Semua Permintaan (<span id="countDdsAll">0</span>)</button>
+          <button class="lib-tab-btn" onclick="filterDdsByStatus('Menunggu', this)">Menunggu (<span id="countDdsMenunggu">0</span>)</button>
+          <button class="lib-tab-btn" onclick="filterDdsByStatus('Sedang Diproses', this)">Sedang Diproses (<span id="countDdsDiproses">0</span>)</button>
+          <button class="lib-tab-btn" onclick="filterDdsByStatus('Tersedia', this)">Tersedia Siap Unduh (<span id="countDdsTersedia">0</span>)</button>
+          <button class="lib-tab-btn" onclick="filterDdsByStatus('Selesai', this)">Selesai (<span id="countDdsSelesai">0</span>)</button>
+          <button class="lib-tab-btn" onclick="filterDdsByStatus('Ditolak', this)">Ditolak (<span id="countDdsDitolak">0</span>)</button>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:140px">No. Tiket &amp; Pemustaka</th>
+                <th style="min-width:280px">Detail Dokumen Ilmiah</th>
+                <th style="min-width:130px">Status Lisensi</th>
+                <th style="min-width:180px">Tindakan Pustakawan</th>
+              </tr>
+            </thead>
+            <tbody id="libDocTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section: Consultations Desk -->
+      <div class="card-box" id="section-consult">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px">
+          <div>
+            <div class="section-title" style="margin-bottom:4px">Meja Konsultasi Referensi Pemustaka</div>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin:0">Bimbingan penelusuran literatur ilmiah, strategi Boolean, dan konsultasi database akademik.</p>
+          </div>
+          <div class="lib-filter-tabs" style="margin-bottom:0">
+            <button class="lib-tab-btn active" onclick="filterConsultByStatus('all', this)">Semua Sesi</button>
+            <button class="lib-tab-btn" onclick="filterConsultByStatus('Terjadwal', this)">Menunggu / Terjadwal</button>
+            <button class="lib-tab-btn" onclick="filterConsultByStatus('Aktif', this)">Diterima / Berlangsung</button>
+            <button class="lib-tab-btn" onclick="filterConsultByStatus('Selesai', this)">Selesai</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:150px">Pemustaka</th>
+                <th style="min-width:260px">Topik &amp; Pertanyaan Penelitian</th>
+                <th style="min-width:160px">Jadwal &amp; Metode</th>
+                <th style="min-width:110px">Status</th>
+                <th style="min-width:160px">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="libConsultTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section: Activity Logs -->
+      <div class="card-box" id="section-logs">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <div>
+            <div class="section-title" style="margin-bottom:2px">Log Audit Aktivitas Layanan Pemustaka</div>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin:0">Catatan kronologis seluruh interaksi, verifikasi lisensi, dan penyelesaian layanan.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="libLogFilterType" class="form-control" style="width:180px;padding:6px 10px;font-size:0.82rem" onchange="renderAllServiceLogs()">
+              <option value="all">Semua Layanan</option>
+              <option value="Permintaan Dokumen">Permintaan Dokumen (DDS)</option>
+              <option value="Konsultasi Referensi">Konsultasi Referensi</option>
+              <option value="Penelusuran Literatur">Penelusuran Literatur</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="exportLogsCSV()">Ekspor Log</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:130px">Waktu</th>
+                <th style="min-width:140px">Pemustaka</th>
+                <th style="min-width:140px">Jenis Layanan</th>
+                <th style="min-width:280px">Rincian Aktivitas</th>
+                <th style="min-width:100px">Status</th>
+              </tr>
+            </thead>
+            <tbody id="libAllHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Detailed Document Status & License Verification Modal -->
+  <div class="modal-backdrop" id="libDocModal">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <strong style="color:var(--text-dark);font-size:1.1rem">Proses &amp; Verifikasi Lisensi Dokumen (DDS)</strong>
+        <button class="modal-close" onclick="closeDocUpdateModal()">&times;</button>
+      </div>
+
+      <div>
+        <!-- Requester & Document Context Card -->
+        <div style="background:var(--bg-light);padding:14px 18px;border-radius:10px;margin-bottom:16px;border:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <div>
+              <span id="modalDocTicketId" style="font-weight:800;color:var(--navy);font-size:1.05rem">REQ-2026-XXX</span>
+              <span id="modalDocStatusBadge" class="badge badge-menunggu" style="margin-left:8px">Menunggu</span>
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-muted)" id="modalDocTimestamp">-</div>
+          </div>
+
+          <h3 id="modalUpdateDocTitle" style="color:var(--text-dark);font-size:1rem;margin:6px 0">Judul Dokumen</h3>
+          <div style="font-size:0.84rem;color:var(--blue);font-weight:600" id="modalDocAuthor">-</div>
+          
+          <div style="display:flex;gap:16px;margin-top:8px;font-size:0.82rem;color:var(--text-muted);flex-wrap:wrap">
+            <div>DOI: <strong id="modalDocDoiText">-</strong> <a href="#" id="modalDocDoiLink" target="_blank" rel="noopener" style="margin-left:4px;color:var(--blue)">Buka DOI ↗</a></div>
+            <div>Pemustaka: <strong id="modalDocUserName">-</strong></div>
+          </div>
+
+          <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);font-size:0.82rem">
+            <strong>Keperluan Riset:</strong> <span id="modalDocReason" style="color:var(--text-dark)">-</span><br>
+            <span style="color:var(--text-muted)">Lampiran Berkas Pemustaka: <em id="modalDocFileName">-</em></span>
+          </div>
+        </div>
+
+        <!-- Form Updates -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+          <div>
+            <label class="form-label">Perbarui Status Permintaan</label>
+            <select id="modalDocStatusSelect" class="form-control" onchange="handleDocModalStatusChange(this.value)">
+              <option value="Menunggu">Menunggu</option>
+              <option value="Sedang Diproses">Sedang Diproses (Cek Lisensi Konsorsium)</option>
+              <option value="Tersedia">Tersedia (Dokumen Berhasil Ditemukan / Siap Unduh)</option>
+              <option value="Selesai">Selesai (Tuntas &amp; Terkirim)</option>
+              <option value="Ditolak">Ditolak (Di Luar Cakupan / Melanggar Hak Cipta)</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Tautan Berkas / Repositori (Opsional)</label>
+            <input type="text" id="modalDocDownloadUrl" class="form-control" placeholder="https://repository.univ.ac.id/... atau DOI resmi">
+          </div>
+        </div>
+
+        <!-- Soft File Upload for Pemustaka -->
+        <div class="form-group" style="background:var(--bg-light);padding:14px;border-radius:10px;border:1.5px dashed var(--blue);margin-bottom:14px">
+          <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span>Kirim Soft File Dokumen ke Pemustaka (PDF / DOCX / ZIP)</span>
+            <span style="font-size:0.74rem;color:var(--text-muted);font-weight:500">Siap diunduh langsung oleh pemustaka</span>
+          </label>
+          <input type="file" id="modalDocSoftFile" class="form-control" accept=".pdf,.doc,.docx,.epub,.txt,.zip,.png,.jpg,.jpeg" onchange="handleSoftFileSelection(this)">
+          <div id="modalCurrentSoftFileInfo" style="display:none;margin-top:8px;padding:8px 12px;background:var(--card-bg);border-radius:8px;border:1px solid var(--border);align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div style="font-size:0.82rem;color:var(--text-dark)">
+              <strong id="modalCurrentSoftFileName">-</strong>
+              <span id="modalCurrentSoftFileSize" style="color:var(--text-muted);font-size:0.76rem"></span>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn btn-outline btn-sm" onclick="testDownloadSoftFile()">Uji Unduh</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="removeCurrentSoftFile()">Hapus File</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Template Rekomendasi &amp; Verifikasi Cepat Pustakawan</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+            <button type="button" class="btn btn-outline btn-sm" style="text-align:left;justify-content:flex-start" onclick="applyNoteTemplate('Dokumen PDF berhasil diverifikasi melalui jaringan konsorsium FPPTI. File siap diunduh untuk riset mandiri Anda.')">
+              Ditemukan via FPPTI
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="text-align:left;justify-content:flex-start" onclick="applyNoteTemplate('Sedang diverifikasi ketersediaan lisensi akses melalui konsorsium perpustakaan dan repositori mitra.')">
+              Cek Lisensi Konsorsium
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="text-align:left;justify-content:flex-start" onclick="applyNoteTemplate('Artikel ini merupakan Open Access resmi. Anda dapat langsung mengunduhnya melalui tautan DOI resmi penerbit.')">
+              Tersedia via Open Access
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="text-align:left;justify-content:flex-start" onclick="applyNoteTemplate('Tersedia bab terkait dalam repositori E-Resources Perpusnas. Silakan gunakan akun SSO kampus Anda.')">
+              Repositori Mitra / Perpusnas
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="text-align:left;justify-content:flex-start" onclick="applyNoteTemplate('Permintaan melebihi batas ketentuan hak cipta (maksimal 1 artikel atau 1 bab buku untuk keperluan riset pribadi).')">
+              Melebihi Batas Fair Use
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="text-align:left;justify-content:flex-start" onclick="applyNoteTemplate('Dokumen tidak ditemukan dalam cakupan lisensi konsorsium saat ini. Disarankan mengajukan konsultasi strategi penelusuran.')">
+              Di Luar Akses Konsorsium
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Catatan &amp; Arahan Resmi untuk Pemustaka</label>
+          <textarea id="modalDocNotesText" class="form-control" rows="3" placeholder="Tuliskan catatan arahan, nomor lisensi, atau ketentuan fair use untuk pemustaka..."></textarea>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;border-top:1px solid var(--border);padding-top:14px;flex-wrap:wrap;gap:10px">
+          <button type="button" class="btn btn-outline btn-sm" onclick="previewDeliverableSlipFromModal()">
+            Cetak / Pratinjau Slip DDS
+          </button>
+          <div style="display:flex;gap:10px">
+            <button type="button" class="btn btn-outline" onclick="closeDocUpdateModal()">Batal</button>
+            <button type="button" class="btn btn-primary" onclick="saveDocStatusModal()">Simpan Perubahan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reject Consultation Modal -->
+  <div class="modal-backdrop" id="rejectConsultModal">
+    <div class="modal-box" style="max-width:480px">
+      <div class="modal-header">
+        <strong style="color:var(--text-dark);font-size:1.05rem">Tolak Jadwal Konsultasi</strong>
+        <button class="modal-close" onclick="closeRejectConsultModal()">&times;</button>
+      </div>
+      <div>
+        <div style="background:var(--bg-light);border:1px solid var(--color-rule);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.86rem">
+          <div style="font-weight:700;color:var(--navy);margin-bottom:2px" id="rejectConsultIdLabel">CNS-XXXX</div>
+          <div style="color:var(--text-dark)" id="rejectConsultTopicLabel">–</div>
+          <div style="color:var(--text-muted);font-size:0.8rem;margin-top:4px" id="rejectConsultScheduleLabel">–</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Alasan Penolakan <span style="color:var(--color-danger,#EF4444)">*</span></label>
+          <select id="rejectReasonSelect" class="form-control" onchange="handleRejectReasonChange(this.value)">
+            <option value="">Pilih alasan…</option>
+            <option value="Di luar jam kerja pustakawan. Silakan pilih jadwal lain pada jam layanan yang tersedia.">Di luar jam kerja pustakawan</option>
+            <option value="Pustakawan sedang libur atau cuti pada tanggal tersebut.">Libur / cuti</option>
+            <option value="Slot jadwal pada waktu tersebut telah penuh. Silakan pilih waktu lain.">Slot jadwal penuh</option>
+            <option value="Topik konsultasi di luar cakupan layanan referensi perpustakaan.">Topik di luar cakupan</option>
+            <option value="other">Lainnya (tulis manual)</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="rejectReasonCustomWrap" style="display:none">
+          <label class="form-label">Tulis alasan penolakan</label>
+          <textarea id="rejectReasonCustom" class="form-control" rows="3" placeholder="Jelaskan alasan penolakan agar pemustaka dapat menyesuaikan jadwal…"></textarea>
+        </div>
+
+        <div style="background:oklch(97% 0.01 240);border:1px solid var(--color-rule);border-radius:8px;padding:10px 14px;font-size:0.8rem;color:var(--text-muted);margin-bottom:16px">
+          Pemustaka akan mendapat notifikasi penolakan beserta alasan, dan dapat langsung mengajukan jadwal baru melalui formulir konsultasi.
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px">
+          <button type="button" class="btn btn-outline" onclick="closeRejectConsultModal()">Batal</button>
+          <button type="button" class="btn btn-danger" onclick="confirmRejectConsult()">Tolak Jadwal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official DDS Deliverable Slip Modal -->
+  <div class="modal-backdrop" id="slipModal">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <strong style="color:var(--text-dark);font-size:1.1rem">Slip Resmi Pengiriman Dokumen (DDS)</strong>
+        <button class="modal-close" onclick="document.getElementById('slipModal').classList.remove('active')">&times;</button>
+      </div>
+      <div style="background:var(--color-surface,#FFF);color:var(--color-ink,#0F172A);padding:24px;border-radius:8px;border:1px solid var(--color-rule,#CBD5E1);font-family:'JetBrains Mono',Courier New,monospace;font-size:0.86rem;line-height:1.45;white-space:pre-wrap;max-height:420px;overflow-y:auto" id="slipModalContent"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+        <button class="btn btn-outline btn-sm" onclick="printOfficialSlip()">Cetak Lembar Slip</button>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('slipModal').classList.remove('active')">Tutup</button>
+          <button class="btn btn-primary btn-sm" onclick="downloadSlipFile()">Unduh File Teks (.txt)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/librarian.js"></script>
+  <script>
+    renderSidebarAndTopbar('librarian');
+    initLibrarianDashboard();
+  </script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      // ---- Helper: detect dark mode ----
+      function isDarkMode() {
+        return document.documentElement.getAttribute('data-theme') === 'dark';
+      }
+      function chartTextColor() {
+        return isDarkMode() ? '#CBD5E1' : '#475569';
+      }
+
+      // ---- 1. Doughnut Chart: Distribusi Status Permintaan DDS ----
+      var ctxDDS = document.getElementById('chartDDS');
+      if (ctxDDS) {
+        window._chartDDS = new Chart(ctxDDS.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Tersedia', 'Diproses', 'Menunggu', 'Ditolak'],
+            datasets: [{
+              data: [1, 1, 0, 0],
+              backgroundColor: ['#3B82F6', '#14B8A6', '#F59E0B', '#EF4444'],
+              borderWidth: 1,
+              borderColor: isDarkMode() ? '#1E293B' : '#FFFFFF'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { color: chartTextColor(), font: { size: 12 } }
+              }
+            }
+          }
+        });
+      }
+
+      // ---- 2. Bar Chart: Penggunaan Ruang Konsultasi ----
+      var ctxKonsultasi = document.getElementById('chartKonsultasi');
+      if (ctxKonsultasi) {
+        window._chartKonsultasi = new Chart(ctxKonsultasi.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: ['Menunggu', 'Ditolak', 'Selesai'],
+            datasets: [{
+              label: 'Jumlah Sesi',
+              data: [0, 0, 0],
+              backgroundColor: ['#F59E0B', '#EF4444', '#14B8A6'],
+              borderRadius: 4,
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1, color: chartTextColor() },
+                grid: { color: isDarkMode() ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' }
+              },
+              x: {
+                ticks: { color: chartTextColor() },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      // ---- 3. Dynamic update function ----
+      window.updateDashboardCharts = function() {
+        var docs = JSON.parse(localStorage.getItem('lr_doc_requests')) || [];
+        var consults = JSON.parse(localStorage.getItem('lr_consultations')) || [];
+
+        // Count DDS statuses
+        var ddsAvailable = docs.filter(function(d) { return d.status === 'Tersedia'; }).length;
+        var ddsProcess   = docs.filter(function(d) { return d.status === 'Sedang Diproses'; }).length;
+        var ddsWaiting   = docs.filter(function(d) { return d.status === 'Menunggu'; }).length;
+        var ddsRejected  = docs.filter(function(d) { return d.status === 'Ditolak'; }).length;
+
+        // Count Consultation statuses
+        var cnsWaiting   = consults.filter(function(c) { return c.status === 'Menunggu' || c.status === 'Terjadwal'; }).length;
+        var cnsRejected  = consults.filter(function(c) { return c.status === 'Ditolak'; }).length;
+        var cnsCompleted = consults.filter(function(c) { return c.status === 'Selesai'; }).length;
+
+        // Update DDS Doughnut
+        if (window._chartDDS) {
+          window._chartDDS.data.datasets[0].data = [ddsAvailable, ddsProcess, ddsWaiting, ddsRejected];
+          window._chartDDS.data.datasets[0].borderColor = isDarkMode() ? '#1E293B' : '#FFFFFF';
+          window._chartDDS.options.plugins.legend.labels.color = chartTextColor();
+          window._chartDDS.update();
+        }
+
+        // Update Konsultasi Bar
+        if (window._chartKonsultasi) {
+          window._chartKonsultasi.data.datasets[0].data = [cnsWaiting, cnsRejected, cnsCompleted];
+          window._chartKonsultasi.options.scales.y.ticks.color = chartTextColor();
+          window._chartKonsultasi.options.scales.y.grid.color = isDarkMode() ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+          window._chartKonsultasi.options.scales.x.ticks.color = chartTextColor();
+          window._chartKonsultasi.update();
+        }
+      };
+
+      // Initial fill from localStorage
+      window.updateDashboardCharts();
+    });
+  </script>
+</body>
+</html>

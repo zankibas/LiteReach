@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Utama - LiteReach</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="app-sidebar"></aside>
+
+    <main class="main-content">
+      <header class="topbar" id="app-topbar"></header>
+
+      <!-- Hero Banner -->
+      <section class="hero-banner">
+        <div class="hero-text">
+          <h1 id="welcomeGreeting">Halo, selamat datang di LiteReach!</h1>
+          <div class="hero-meta-sub" id="userFacultyLabel">Fakultas Ilmu Informasi &amp; Perpustakaan</div>
+          <p>Identifikasi kebutuhan informasi, telusuri literatur ilmiah, dan dapatkan pendampingan pustakawan sesuai kebutuhan riset Anda.</p>
+          <form class="hero-search-bar" onsubmit="quickSearchRedirect(event)">
+            <input type="text" id="heroQuickSearch" placeholder="Cari jurnal, artikel ilmiah, atau topik penelitian..." aria-label="Cari literatur ilmiah">
+            <button type="submit" class="btn btn-primary">
+              <svg class="ui-icon ui-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              Cari
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Quick Summary Stats -->
+      <div class="stats-grid-4">
+        <div class="stat-card">
+          <div class="stat-val" id="userPendingDocsCount">0</div>
+          <div class="stat-lbl">Permintaan Dokumen (DDS)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="userScheduledConsultsCount">0</div>
+          <div class="stat-lbl">Konsultasi Terjadwal</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="userTotalHistoryCount">0</div>
+          <div class="stat-lbl">Total Riwayat Aktivitas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--success)">Aktif</div>
+          <div class="stat-lbl">Status Keanggotaan</div>
+        </div>
+      </div>
+
+      <!-- Service Grid -->
+      <div class="section-title">
+        <span>Layanan Referensi Akademik</span>
+      </div>
+      <div class="service-grid-5">
+        <a href="literature-search.html" class="service-card">
+          <div>
+            <div class="service-card-head">
+              <span class="service-icon-wrap"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+              <h3>Penelusuran Literatur</h3>
+            </div>
+            <p>Cari referensi akademik dan filter hasil berdasarkan kebutuhan</p>
+          </div>
+          <span class="service-card-action">Mulai cari</span>
+        </a>
+        <a href="consultation.html" class="service-card">
+          <div>
+            <div class="service-card-head">
+              <span class="service-icon-wrap"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14a4 4 0 0 1-4 4H8l-5 3V6a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg></span>
+              <h3>Konsultasi Referensi</h3>
+            </div>
+            <p>Pendampingan penelusuran melalui chat, video, atau screen sharing</p>
+          </div>
+          <span class="service-card-action">Jadwalkan</span>
+        </a>
+        <a href="document-request.html" class="service-card">
+          <div>
+            <div class="service-card-head">
+              <span class="service-icon-wrap"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></span>
+              <h3>Permintaan Dokumen</h3>
+            </div>
+            <p>Layanan DDS artikel &amp; bab buku terkunci (paywall)</p>
+          </div>
+          <span class="service-card-action">Ajukan DDS</span>
+        </a>
+        <a href="research-guide.html" class="service-card">
+          <div>
+            <div class="service-card-head">
+              <span class="service-icon-wrap"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></span>
+              <h3>Panduan Riset</h3>
+            </div>
+            <p>Tutorial akses database, strategi pencarian, dan evaluasi sumber</p>
+          </div>
+          <span class="service-card-action">Buka panduan</span>
+        </a>
+        <a href="research-workspace.html" class="service-card">
+          <div>
+            <div class="service-card-head">
+              <span class="service-icon-wrap"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+              <h3>Research Workspace</h3>
+            </div>
+            <p>Simpan dan kelompokkan artikel yang relevan dengan riset Anda</p>
+          </div>
+          <span class="service-card-action">Buka workspace</span>
+        </a>
+        <a href="service-history.html" class="service-card">
+          <div>
+            <div class="service-card-head">
+              <span class="service-icon-wrap"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <h3>Riwayat Layanan</h3>
+            </div>
+            <p>Pantau tiket pengajuan, status, dan unduh rekapan</p>
+          </div>
+          <span class="service-card-action">Lihat riwayat</span>
+        </a>
+      </div>
+
+      <!-- Two Column Bottom Section -->
+      <div class="grid-2-col">
+        <div class="card-box">
+          <div class="section-title">
+            <span>Aktivitas &amp; Permintaan Terbaru</span>
+            <a href="service-history.html">Lihat semua</a>
+          </div>
+          <div id="dashRecentActivity"></div>
+        </div>
+
+        <div class="card-box">
+          <div class="section-title">
+            <span>Pustakawan Referensi</span>
+            <a href="consultation.html">Konsultasi</a>
+          </div>
+          <div id="dashLibrarians"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const user = getCurrentUser('pemustaka');
+    renderSidebarAndTopbar('dashboard');
+
+    if (user) {
+      document.getElementById('welcomeGreeting').textContent = `Halo, ${user.name}!`;
+      if (user.faculty) {
+        document.getElementById('userFacultyLabel').textContent = `${user.faculty}, ${user.prodi || 'Akademik'}`;
+      }
+    }
+
+    function quickSearchRedirect(e) {
+      e.preventDefault();
+      const q = document.getElementById('heroQuickSearch').value.trim();
+      if (!q) {
+        window.location.href = 'literature-search.html';
+      } else {
+        window.location.href = `literature-search.html?q=${encodeURIComponent(q)}`;
+      }
+    }
+
+    // Load Quick Counts
+    const docs = (JSON.parse(localStorage.getItem('lr_doc_requests')) || []).filter(d => d.userId === user.id);
+    const consults = (JSON.parse(localStorage.getItem('lr_consultations')) || []).filter(c => c.userId === user.id);
+    const historyAll = (JSON.parse(localStorage.getItem('lr_history')) || []).filter(h => h.userId === user.id);
+
+    document.getElementById('userPendingDocsCount').textContent = docs.length;
+    document.getElementById('userScheduledConsultsCount').textContent = consults.filter(c => c.status === 'Terjadwal').length;
+    document.getElementById('userTotalHistoryCount').textContent = historyAll.length;
+
+    // Recent Activity List
+    const recentHistory = historyAll.slice(0, 4);
+    const actContainer = document.getElementById('dashRecentActivity');
+    if (recentHistory.length === 0) {
+      actContainer.innerHTML = `
+        <div style="text-align:center;padding:24px;color:var(--text-muted)">
+          <p style="font-size:0.9rem;margin-bottom:8px">Belum ada aktivitas terekam di akun Anda.</p>
+          <a href="literature-search.html" class="btn btn-outline btn-sm">Mulai Cari Literatur</a>
+        </div>
+      `;
+    } else {
+      actContainer.innerHTML = recentHistory.map(h => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)">
+          <div style="padding-right:12px">
+            <div style="font-weight:600;color:var(--text-dark);font-size:0.92rem">${h.detail}</div>
+            <div style="font-size:0.78rem;color:var(--text-muted)">${h.type}, ${h.date}</div>
+          </div>
+          <span class="badge ${getStatusBadgeClass(h.status)}">${h.status}</span>
+        </div>
+      `).join('');
+    }
+
+    // Librarians List
+    document.getElementById('dashLibrarians').innerHTML = LITEREACH_DATA.librarians.map(lib => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar-circle">
+            ${lib.avatarInitials}
+          </div>
+          <div>
+            <div style="font-weight:700;color:var(--text-dark);font-size:0.9rem">${lib.name}</div>
+            <div style="font-size:0.78rem;color:var(--text-muted)">${lib.specialty}</div>
+          </div>
+        </div>
+        <span class="badge ${lib.status === 'Tersedia Online' ? 'badge-selesai' : 'badge-menunggu'}">
+          ${lib.status === 'Tersedia Online' ? '<span class="pulse-dot"></span> Online' : 'Konsultasi'}
+        </span>
+      </div>
+    `).join('');
+  </script>
+</body>
+</html>

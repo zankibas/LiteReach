@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Layanan - LiteReach</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="app-sidebar"></aside>
+
+    <main class="main-content">
+      <header class="topbar" id="app-topbar"></header>
+
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:16px">
+          <div>
+            <h1 style="font-size:1.6rem;color:var(--color-ink)">Riwayat Layanan &amp; Aktivitas Pemustaka</h1>
+            <p style="color:var(--color-muted);font-size:0.9rem">
+              Pantau seluruh aktivitas penelusuran, jadwal konsultasi referensi, dan perkembangan permintaan dokumen Anda.
+            </p>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="exportHistoryCSV()">Ekspor ke CSV</button>
+            <button class="btn btn-navy btn-sm" onclick="window.print()">Cetak Rekapan</button>
+          </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px;align-items:center">
+          <input type="text" id="historySearchKeyword" class="form-control" placeholder="Cari dalam riwayat aktivitas..." oninput="renderServiceHistory()">
+
+          <select id="historyTypeFilter" class="form-control" onchange="renderServiceHistory()">
+            <option value="all">Semua Jenis Layanan</option>
+            <option value="Penelusuran Literatur">Penelusuran Literatur</option>
+            <option value="Konsultasi Referensi">Konsultasi Referensi</option>
+            <option value="Permintaan Dokumen">Permintaan Dokumen (DDS)</option>
+          </select>
+
+          <select id="historyStatusFilter" class="form-control" onchange="renderServiceHistory()">
+            <option value="all">Semua Status</option>
+            <option value="Menunggu">Menunggu</option>
+            <option value="Sedang Diproses">Sedang Diproses</option>
+            <option value="Terjadwal">Terjadwal</option>
+            <option value="Tersedia">Tersedia</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="historyListContainer"></div>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/history.js"></script>
+  <script>
+    getCurrentUser();
+    renderSidebarAndTopbar('service-history');
+    renderServiceHistory();
+  </script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penelusuran Literatur - LiteReach</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20261123">
+  <link rel="stylesheet" href="css/dashboard.css?v=20261123">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="app-sidebar"></aside>
+
+    <main class="main-content">
+      <header class="topbar" id="app-topbar"></header>
+
+      <!-- Search Control Card -->
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <div>
+            <h1 style="font-size:1.6rem;color:var(--color-ink)">Penelusuran Literatur Akademik</h1>
+            <p style="color:var(--color-muted);font-size:0.9rem">Telusuri metadata publikasi ilmiah lintas disiplin, termasuk topik hukum, sosial, kesehatan, teknologi, dan perpustakaan.</p>
+          </div>
+          <span class="badge badge-tersedia">Pencarian metadata ilmiah langsung</span>
+        </div>
+
+        <form onsubmit="event.preventDefault(); executeLiteratureSearch(true);">
+          <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+            <input type="text" id="searchKeyword" class="form-control" style="flex:1;min-width:240px;padding:12px 16px" placeholder='Cari berdasarkan judul artikel, contoh: "literasi digital" AND perpustakaan' oninput="handleLiveSearchInput()" autofocus>
+            <button type="submit" class="btn btn-primary" style="padding:0 22px">
+              Cari Literatur
+            </button>
+          </div>
+
+          <!-- Quick Keyword Tag Chips -->
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <span style="font-size:0.8rem;color:var(--text-muted);font-weight:600">Topik Populer:</span>
+            <div class="tag-chips-wrap" style="margin:0">
+              <span class="tag-chip active" onclick="setQuickTag('all', this)">Semua Topik</span>
+              <span class="tag-chip" onclick="setQuickTag('hukum indonesia', this)">Hukum</span>
+              <span class="tag-chip" onclick="setQuickTag('politik indonesia', this)">Politik</span>
+              <span class="tag-chip" onclick="setQuickTag('ekonomi syariah', this)">Ekonomi Syariah</span>
+              <span class="tag-chip" onclick="setQuickTag('pendidikan indonesia', this)">Pendidikan</span>
+              <span class="tag-chip" onclick="setQuickTag('kesehatan masyarakat', this)">Kesehatan Masyarakat</span>
+              <span class="tag-chip" onclick="setQuickTag('kebijakan publik', this)">Kebijakan Publik</span>
+              <span class="tag-chip" onclick="setQuickTag('umkm digital', this)">UMKM & Ekonomi Digital</span>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:12px">
+            <div>
+              <label class="form-label">Tahun Publikasi</label>
+              <select id="filterYear" class="form-control" onchange="executeLiteratureSearch(false)">
+                <option value="all">Semua Tahun</option>
+                <option value="2026">2026 (Terbaru)</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Jenis Dokumen</label>
+              <select id="filterDocType" class="form-control" onchange="executeLiteratureSearch(false)">
+                <option value="all">Semua Jenis Dokumen</option>
+                <option value="Artikel Jurnal">Artikel Jurnal</option>
+                <option value="Prosiding">Prosiding</option>
+                <option value="Tesis / Disertasi">Tesis / Disertasi</option>
+                <option value="Buku / Bab Buku">Buku / Bab Buku</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Basis Data Sumber</label>
+              <select id="filterDatabase" class="form-control" onchange="executeLiteratureSearch(false)">
+                <option value="all">Semua Sumber Terintegrasi</option>
+                <option value="Crossref">Crossref</option>
+                <option value="Europe PMC">Europe PMC</option>
+                <option value="PubMed">PubMed</option>
+                <option value="DOAJ">DOAJ (Open Access)</option>
+              </select>
+            </div>
+          </div>
+        </form>
+        <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn btn-outline btn-sm" type="button" onclick="openDatabaseModal()">Basis Data Direkomendasikan</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="openStrategyModal()">Buat strategi pencarian</button>
+        </div>
+      </div>
+
+      <!-- Main Results (Full Width) -->
+      <div>
+        <div class="section-title">
+          <span id="resultCountLabel">Hasil Penelusuran</span>
+        </div>
+        <div id="searchProviderStatus" style="margin-bottom:10px"></div>
+        <div id="searchResultsList"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Recommended Databases Modal -->
+  <div class="modal-backdrop" id="databaseModal">
+    <div class="modal-box" style="max-width:780px">
+      <div class="modal-header">
+        <strong style="color:var(--color-ink);font-size:1.05rem">Basis Data Ilmiah Direkomendasikan</strong>
+        <button class="modal-close" type="button" onclick="closeDatabaseModal()">&times;</button>
+      </div>
+      <p style="font-size:0.86rem;color:var(--color-muted);margin-bottom:14px">
+        Pilih portal resmi untuk melanjutkan penelusuran. Ketersediaan teks penuh mengikuti kebijakan masing-masing penyedia.
+      </p>
+      <div id="databaseRecommendations" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px"></div>
+    </div>
+  </div>
+
+  <!-- Search Strategy Builder Modal -->
+  <div class="modal-backdrop" id="strategyModal">
+    <div class="modal-box" style="max-width:850px">
+      <div class="modal-header">
+        <strong style="color:var(--color-ink);font-size:1.05rem">Search Strategy Builder</strong>
+        <button class="modal-close" type="button" onclick="closeStrategyModal()">&times;</button>
+      </div>
+      <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:14px">Susun konsep dan sinonim menjadi strategi Boolean. Setelah dibuat, strategi dapat langsung digunakan pada kolom penelusuran atau disimpan ke Research Workspace.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
+        <div><label class="form-label" for="strategyConcept1">Konsep 1</label><input id="strategyConcept1" class="form-control" placeholder="mis. literasi digital"></div>
+        <div><label class="form-label" for="strategySynonyms1">Sinonim konsep 1</label><input id="strategySynonyms1" class="form-control" placeholder="digital literacy; e-literacy"></div>
+        <div><label class="form-label" for="strategyConcept2">Konsep 2</label><input id="strategyConcept2" class="form-control" placeholder="mis. mahasiswa"></div>
+        <div><label class="form-label" for="strategySynonyms2">Sinonim konsep 2</label><input id="strategySynonyms2" class="form-control" placeholder="university students; undergraduates"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn btn-primary btn-sm" type="button" onclick="buildSearchStrategy()">Buat Strategi Boolean</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="saveSearchStrategy()">Simpan ke Workspace</button>
+      </div>
+      <div id="strategyOutput" style="display:none;margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-light)">
+        <strong>Strategi pencarian:</strong>
+        <code id="strategyQuery" style="display:block;margin:8px 0;white-space:normal;overflow-wrap:anywhere"></code>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" type="button" onclick="useSearchStrategy()">Gunakan di kolom pencarian</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Article Metadata Detail Modal -->
+  <div class="modal-backdrop" id="articleModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <strong style="color:var(--text-dark);font-size:1.05rem">Detail Metadata Artikel</strong>
+        <button class="modal-close" onclick="document.getElementById('articleModal').classList.remove('active')">&times;</button>
+      </div>
+      <div id="modalArticleBody"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=20261130"></script>
+  <script src="js/auth.js?v=20261130"></script>
+  <script src="js/main.js?v=20261130"></script>
+  <script src="js/search.js?v=20261130"></script>
+  <script>
+    getCurrentUser();
+    renderSidebarAndTopbar('literature-search');
+
+    function openDatabaseModal() {
+      document.getElementById('databaseModal').classList.add('active');
+    }
+    function closeDatabaseModal() {
+      document.getElementById('databaseModal').classList.remove('active');
+    }
+
+    document.getElementById('databaseRecommendations').innerHTML = LITEREACH_DATA.databases.map(db => `
+      <div style="padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg-page)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <a href="${db.url}" target="_blank" rel="noopener" style="font-weight:700;color:var(--blue);font-size:0.92rem">${db.name} ↗</a>
+          <span style="font-size:0.72rem;background:var(--bg-light);padding:2px 8px;border-radius:6px;color:var(--text-dark);border:1px solid var(--border)">${db.access}</span>
+        </div>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;margin-bottom:0">${db.desc}</p>
+      </div>
+    `).join('');
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('q')) {
+      document.getElementById('searchKeyword').value = urlParams.get('q');
+    }
+    if (urlParams.get('q')) executeLiteratureSearch(true); else renderInitialSearchState();
+    const extQ = document.getElementById('externalSearchQuery');
+    if (extQ && urlParams.get('q')) extQ.value = urlParams.get('q');
+  </script>
+</body>
+</html>

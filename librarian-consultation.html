@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ruang Konsultasi Pustakawan - LiteReach</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/consultation-room.css">
+</head>
+<body class="cr-fullscreen-active">
+  <div class="cr-shell">
+    <!-- Top Bar -->
+    <header class="cr-topbar">
+      <div class="cr-brand">
+        <div class="cr-brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.85"/>
+            <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="cr-brand-title">
+            <span>LiteReach</span>
+            <span class="cr-online-pill"><span class="cr-online-dot"></span> Online</span>
+          </div>
+          <div class="cr-brand-sub">Ruang Konsultasi Interaktif Pustakawan</div>
+        </div>
+      </div>
+
+      <div class="cr-mode-bar">
+        <span class="cr-mode-pill active">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Ruang Pustakawan
+        </span>
+        <a href="librarian-dashboard.html" class="cr-mode-pill">
+          Dashboard Pustakawan
+        </a>
+      </div>
+
+      <nav class="cr-nav-links">
+        <a href="librarian-dashboard.html#section-overview" class="cr-nav-link">Ringkasan</a>
+        <a href="librarian-dashboard.html#section-dds" class="cr-nav-link">Layanan DDS</a>
+        <a href="librarian-dashboard.html#section-consult" class="cr-nav-link">Jadwal Konsultasi</a>
+        <a href="librarian-dashboard.html#section-logs" class="cr-nav-link">Log Audit</a>
+      </nav>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="cr-workspace">
+      <!-- Left Stage -->
+      <section class="cr-stage">
+        <!-- Sub-header: 2-Way Screen Sharing -->
+        <div class="cr-stage-header">
+          <div class="cr-stage-title-wrap">
+            <span class="cr-stage-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <polygon points="23 7 16 12 23 17 23 7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <rect x="1" y="5" width="15" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            </span>
+            <div>
+              <div class="cr-stage-title">Layanan Screen Sharing Dua Arah</div>
+              <div class="cr-stage-sub" id="deskScreenSubtitle">Layar Pustakawan siap dibagikan untuk memandu pemustaka</div>
+            </div>
+          </div>
+
+          <div class="cr-stage-controls">
+            <div class="cr-toggle-group">
+              <button type="button" class="cr-toggle-btn" id="btnViewStudentScreen" onclick="switchDeskScreenSource('student')">Layar Pemustaka</button>
+              <button type="button" class="cr-toggle-btn active" id="btnViewLibrarianScreen" onclick="switchDeskScreenSource('librarian')">Layar Pustakawan</button>
+            </div>
+            <span class="cr-share-badge" id="deskShareStatusBadge">
+              <span class="cr-online-dot" style="background:#29C5B5"></span> Siap Berbagi
+            </span>
+          </div>
+        </div>
+
+        <!-- Media Grid: Screen Share + 2 Stacked Video Tiles -->
+        <div class="cr-media-grid">
+          <!-- Screen Share Stage -->
+          <div class="cr-screen-panel">
+            <div class="cr-screen-panel-bar">
+              <div class="cr-screen-status">
+                <span class="cr-online-dot" id="deskScreenPanelDot" style="background:#64748b"></span>
+                <span id="deskScreenPanelTitle">Layar Perangkat Asli Pustakawan</span>
+              </div>
+              <button type="button" class="cr-screen-btn" id="btnDeskScreenTop" onclick="toggleDeskScreenShare()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Gunakan Layar Asli Laptop
+              </button>
+            </div>
+
+            <div class="cr-screen-body">
+              <video id="deskScreenVideo" autoplay playsinline muted style="display:none"></video>
+              <div class="cr-screen-placeholder" id="deskScreenPlaceholder">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="margin:0 auto 10px;opacity:0.55;color:#29C5B5">
+                  <rect x="2" y="3" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.75"/>
+                  <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                </svg>
+                <strong id="deskScreenPlaceholderTitle">Belum ada layar yang dibagikan</strong>
+                <p id="deskScreenPlaceholderDesc">Klik "Bagikan Layar Asli" atau "Gunakan Layar Asli Laptop" untuk menampilkan strategi penelusuran database ilmiah secara langsung kepada pemustaka.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Video Tiles Stack -->
+          <div class="cr-video-stack">
+            <!-- Top Tile: Pemustaka -->
+            <div class="cr-video-tile" id="deskStudentTile">
+              <div class="cr-tile-avatar" id="deskStudentAvatar">PM</div>
+              <div class="cr-tile-label-overlay">
+                <div class="cr-tile-name" id="deskStudentNameTile">Pemustaka</div>
+                <div class="cr-tile-role" id="deskStudentPresence">Menunggu pemustaka masuk ruang</div>
+              </div>
+            </div>
+
+            <!-- Bottom Tile: Pustakawan (Local Camera) -->
+            <div class="cr-video-tile" id="deskLibrarianTile">
+              <video id="deskLocalVideo" autoplay playsinline muted style="display:none"></video>
+              <div class="cr-tile-avatar" id="deskVideoAvatar">ZN</div>
+              <div class="cr-tile-label-overlay">
+                <div class="cr-tile-name" id="deskLibrarianNameTile">Pustakawan</div>
+                <div class="cr-tile-role" id="deskMediaStatus">Pustakawan Pendamping</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Controls Bar -->
+        <div class="cr-controls-bar">
+          <button type="button" id="btnDeskMic" class="cr-ctrl-circle" onclick="toggleDeskMic()" title="Aktifkan / Bisukan Mikrofon" aria-label="Mikrofon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" stroke="currentColor" stroke-width="1.8"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" id="btnDeskCam" class="cr-ctrl-circle" onclick="toggleDeskCamera()" title="Aktifkan / Matikan Kamera" aria-label="Kamera">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="1" y="5" width="15" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+          <button type="button" id="btnDeskScreen" class="cr-ctrl-pill" onclick="toggleDeskScreenShare()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Share Screen: OFF
+          </button>
+          <button type="button" class="cr-ctrl-pill" onclick="exportDeskTranscript()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Unduh Transkrip
+          </button>
+          <button type="button" id="btnDeskFinalize" class="cr-ctrl-pill is-danger" onclick="finalizeConsultDeskSession()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.11 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" stroke-width="1.8"/></svg>
+            Selesaikan Sesi
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Chat & Inquiry Details -->
+      <aside class="cr-chat-panel">
+        <div class="cr-chat-header">
+          <div class="cr-security-pill">
+            Sesi Referensi Dimulai — Keamanan Enkripsi Aktif
+          </div>
+          <div class="cr-session-meta-row">
+            <span><strong id="deskConsultId" style="color:#f8fafc">CNS-XXXX</strong> · <span id="deskConsultStatus" class="badge badge-diproses">Berlangsung</span></span>
+            <span>Durasi: <strong id="deskTimerText" class="mono-figure tabular-nums" style="color:#29C5B5">00:00:00</strong></span>
+          </div>
+          <div class="cr-chat-tabs">
+            <button type="button" class="cr-chat-tab active" id="tabDeskChat" onclick="switchDeskSidebarTab('chat')">Obrolan Live</button>
+            <button type="button" class="cr-chat-tab" id="tabDeskContext" onclick="switchDeskSidebarTab('context')">Detail Riset</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Live Chat -->
+        <div id="deskSidebarChat" style="display:flex;flex-direction:column;flex:1;min-height:0">
+          <div class="cr-chat-messages" id="deskChatMessages"></div>
+
+          <div class="cr-quick-bar" title="Kirim rekomendasi cepat ke chat">
+            <button type="button" class="cr-quick-chip" onclick="sendDeskQuickReply('boolean')">+ Formula Boolean</button>
+            <button type="button" class="cr-quick-chip" onclick="sendDeskQuickReply('database')">+ Basis Data</button>
+            <button type="button" class="cr-quick-chip" onclick="sendDeskQuickReply('dds')">+ Layanan DDS</button>
+            <button type="button" class="cr-quick-chip" onclick="sendDeskQuickReply('craap')">+ CRAAP Test</button>
+          </div>
+
+          <form class="cr-chat-input-form" onsubmit="handleDeskSendMessage(event)">
+            <input type="text" id="deskChatInput" class="cr-chat-input" placeholder="Ketik balasan atau arahan riset...">
+            <button type="submit" class="cr-send-btn" aria-label="Kirim pesan">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polygon points="22 2 15 22 11 13 2 9 22 2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Tab 2: Student Inquiry Context -->
+        <div id="deskSidebarContext" class="cr-context-panel">
+          <div class="cr-context-box">
+            <div class="cr-context-label">Pemustaka &amp; Jadwal</div>
+            <div style="font-weight:700;color:#f8fafc;font-size:0.95rem" id="deskStudentName">-</div>
+            <div style="color:#29C5B5;font-weight:600;margin-top:2px" id="deskTopic">-</div>
+            <div style="color:#94a3b8;font-size:0.78rem;margin-top:4px" id="deskScheduleMethod">-</div>
+          </div>
+
+          <div class="cr-context-box">
+            <div class="cr-context-label">Pertanyaan / Kebutuhan Penelitian</div>
+            <p id="deskResearchQuestion" style="margin:0;color:#e2e8f0;line-height:1.5">-</p>
+          </div>
+
+          <div class="cr-context-box">
+            <div class="cr-context-label">Kata Kunci yang Sudah Dicoba</div>
+            <p id="deskKeywords" style="margin:0;color:#cbd5e1;font-family:'JetBrains Mono',monospace;font-size:0.78rem">-</p>
+          </div>
+
+          <div class="cr-context-box">
+            <div class="cr-context-label">Catatan Pemustaka</div>
+            <p id="deskNotes" style="margin:0;color:#e2e8f0;line-height:1.5">-</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/librarian-consultation.js"></script>
+  <script>
+    initLibrarianConsultationPage();
+  </script>
+</body>
+</html>

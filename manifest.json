@@ -1,0 +1,16 @@
+{
+  "name": "LiteReach - Academic Digital Reference Services",
+  "short_name": "LiteReach",
+  "description": "Layanan Referensi Digital Perpustakaan Akademik, Penelusuran Literatur, Konsultasi & Pengiriman Dokumen",
+  "start_url": "dashboard.html",
+  "display": "standalone",
+  "background_color": "#102D50",
+  "theme_color": "#29C5B5",
+  "icons": [
+    {
+      "src": "assets/icons/favicon.svg",
+      "sizes": "64x64 128x128 256x256",
+      "type": "image/svg+xml"
+    }
+  ]
+}
